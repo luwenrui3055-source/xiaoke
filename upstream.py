@@ -72,6 +72,16 @@ def _headers() -> dict[str, str]:
     }
     if api_key:
         h['Authorization'] = f'Bearer {api_key}'
+
+    # Cloudflare Access Service Auth is separate from the upstream API key.
+    # Keep both headers so Access can authenticate the tunnel request while
+    # the upstream application authenticates the API call.
+    access_client_id = os.environ.get("XIAOKE_UPSTREAM_CF_ACCESS_CLIENT_ID", "").strip()
+    access_client_secret = os.environ.get("XIAOKE_UPSTREAM_CF_ACCESS_CLIENT_SECRET", "").strip()
+    if access_client_id:
+        h["CF-Access-Client-Id"] = access_client_id
+    if access_client_secret:
+        h["CF-Access-Client-Secret"] = access_client_secret
     return h
 
 
